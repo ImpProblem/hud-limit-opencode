@@ -1,0 +1,36 @@
+{
+  "name": "hud-limit-opencode",
+  "version": "1.0.0",
+  "description": "Плашки над полем ввода в OpenCode Desktop: лимиты OpenCode Go, папка проекта и Obsidian. Плюс индикатор лимитов в терминальном TUI.",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.ts",
+    "./server": "./index.ts",
+    "./tui": "./tui.tsx",
+    "./gui-experimental": "./gui-experimental.cjs"
+  },
+  "files": [
+    "index.ts",
+    "tui.tsx",
+    "gui-experimental.cjs",
+    "src",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "vite build",
+    "deploy": "vite build && node scripts/sync.mjs",
+    "pack": "npm run deploy && npm pack --pack-destination dist"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "^2.4.5",
+    "solid-js": "^1.9.20",
+    "vite": "^8.4.1",
+    "vite-plugin-solid": "^2.11.17"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.4.0"
+  }
+}

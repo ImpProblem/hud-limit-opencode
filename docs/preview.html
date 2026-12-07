@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>hud-limit-opencode preview</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 22px 24px 18px;
+        background: #161616;
+        color: #fafafa;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+        font-weight: 440;
+        letter-spacing: -0.04px;
+        -webkit-font-smoothing: antialiased;
+      }
+      .pills {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        padding: 0 10px;
+        border-radius: 8px;
+        background: #242424;
+        box-shadow:
+          0 0 0 0.5px rgba(255, 255, 255, 0.12),
+          0 1px 2px -1px rgba(0, 0, 0, 0.4);
+        font-size: 13px;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .pill.usage {
+        font-size: 11px;
+      }
+      .pill .icon {
+        display: flex;
+        width: 16px;
+        height: 16px;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+      }
+      .popover {
+        margin-top: 10px;
+        margin-left: 4px;
+        width: 320px;
+        padding: 4px;
+        border-radius: 10px;
+        background: #2b2b2b;
+        box-shadow:
+          0 0 0 0.5px rgba(255, 255, 255, 0.12),
+          0 4px 10px rgba(0, 0, 0, 0.45);
+        font-size: 13px;
+      }
+      .group {
+        padding: 6px 8px 4px;
+        color: #7d7d7d;
+        font-size: 11px;
+        letter-spacing: 0.02em;
+      }
+      .row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 24px;
+        padding: 6px 8px;
+        border-radius: 6px;
+      }
+      .row .percent {
+        font-weight: 530;
+        font-variant-numeric: tabular-nums;
+      }
+      .row .detail {
+        color: #8c8c8c;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .separator {
+        height: 1px;
+        margin: 4px 6px;
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .action {
+        padding: 6px 8px;
+        border-radius: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="pills">
+      <div class="pill usage">6% · 2% · 7%</div>
+
+      <div class="pill">
+        <span class="icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path
+              d="M2 4.8A1.8 1.8 0 0 1 3.8 3h2.5l1.4 1.6h4.5A1.8 1.8 0 0 1 14 6.4v5.8A1.8 1.8 0 0 1 12.2 14H3.8A1.8 1.8 0 0 1 2 12.2V4.8Z"
+              stroke="currentColor"
+              stroke-opacity=".55"
+            />
+          </svg>
+        </span>
+        my-project
+      </div>
+    </div>
+
+    <div class="popover">
+      <div class="group">OpenCode Go</div>
+      <div class="row">
+        <span class="percent">6%</span>
+        <span class="detail">5 часов · через 3 ч 14 мин</span>
+      </div>
+      <div class="row">
+        <span class="percent">2%</span>
+        <span class="detail">Неделя · через 6 д 15 ч</span>
+      </div>
+      <div class="row">
+        <span class="percent">7%</span>
+        <span class="detail">Месяц · через 27 д 8 ч</span>
+      </div>
+      <div class="separator"></div>
+      <div class="action">Все лимиты</div>
+    </div>
+  </body>
+</html>
