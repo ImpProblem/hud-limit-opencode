@@ -4,9 +4,10 @@ const ui = require("@opencode/ui")
 const REFRESH_SECONDS = 60
 const OPENAI_USAGE_URL = "https://chatgpt.com/settings/usage"
 const OPENCODE_CONSOLE_URL = "https://opencode.ai/console"
+const MENU_TEXT = Object.freeze({ size: 13, weight: "regular", lineHeight: 17, tracking: -0.04 })
 
 module.exports = plugin.defineWindow((ctx) => {
-  const { Server, I18n, System, Sessions, Store, Commands } = ctx.services
+  const { Server, I18n, System, Sessions, Store, Commands, Popover } = ctx.services
 
   const pills = Store.Value("pills", {
     folder: true,
@@ -45,6 +46,87 @@ module.exports = plugin.defineWindow((ctx) => {
   }
 
   const when = (meter) => I18n.T("reset", { when: duration(meter.resetsAt) })
+
+  /** The popover body for a pill: info lines and pressable action rows. */
+  const menuNode = (view, key, rows) => {
+    return view.Memo(key, `${changed.Version()}:${I18n.Locale().id}`, () => {
+      const children = []
+
+      for (const row of rows) {
+        if (row.action && row.separator) {
+          children.push(
+            ui.box({ key: `${key}-divider`, w: "full", py: 2 }, [
+              ui.box({ w: "full", h: 1, fill: "border-weak" }),
+            ]),
+          )
+        }
+
+        if (row.action) {
+          const action = row.run
+          children.push(
+            ui.row(
+              {
+                key: row.id,
+                w: "full",
+                h: 30,
+                px: 8,
+                gap: 8,
+                align: "center",
+                radius: 4,
+                hover: "surface-hover",
+                hoverTransition: "instant",
+                cursor: "pointer",
+                role: "button",
+                onPress: () => {
+                  Popover.Close()
+                  if (action) action()
+                },
+              },
+              [ui.text(row.label, MENU_TEXT, { color: "text-chrome" })],
+            ),
+          )
+          continue
+        }
+
+        const labelProps = { color: row.color || "text-strong" }
+        if (row.tabular) labelProps.tabular = true
+        if (row.wrap) {
+          labelProps.wrap = true
+          labelProps.truncate = false
+        } else {
+          labelProps.truncate = true
+          labelProps.shrink = true
+          labelProps.minW = 0
+        }
+
+        const line = [ui.text(row.label, MENU_TEXT, labelProps)]
+
+        if (row.detail) {
+          const detailProps = { color: "text-weak", noWrap: true, shrink: false, textAlign: "end" }
+          if (row.tabular) detailProps.tabular = true
+          line.push(ui.text(row.detail, MENU_TEXT, detailProps))
+        }
+
+        children.push(
+          ui.row(
+            {
+              key: row.id,
+              w: "full",
+              minH: 30,
+              py: 4,
+              px: 8,
+              gap: 12,
+              align: "center",
+              justify: row.detail ? "between" : "start",
+            },
+            line,
+          ),
+        )
+      }
+
+      return ui.col({ key: `${key}-panel`, w: "full", gap: 2, pt: 2, px: 2, pb: 2 }, children)
+    })
+  }
 
   const loadGo = async () => {
     try {
@@ -152,12 +234,14 @@ module.exports = plugin.defineWindow((ctx) => {
     if (!go) return []
 
     return [
-      { id: "rolling", label: `${go.rolling.percent}%`, detail: `${I18n.T("rolling")} · ${when(go.rolling)}` },
-      { id: "weekly", label: `${go.weekly.percent}%`, detail: `${I18n.T("weekly")} · ${when(go.weekly)}` },
-      { id: "monthly", label: `${go.monthly.percent}%`, detail: `${I18n.T("monthly")} · ${when(go.monthly)}` },
+      { id: "rolling", label: `${go.rolling.percent}%`, detail: `${I18n.T("rolling")} · ${when(go.rolling)}`, tabular: true },
+      { id: "weekly", label: `${go.weekly.percent}%`, detail: `${I18n.T("weekly")} · ${when(go.weekly)}`, tabular: true },
+      { id: "monthly", label: `${go.monthly.percent}%`, detail: `${I18n.T("monthly")} · ${when(go.monthly)}`, tabular: true },
       {
         id: "all",
         label: I18n.T("viewAll"),
+        action: true,
+        separator: true,
         run: () => {
           if (goUsageUrl) System.OpenExternal(goUsageUrl)
           else if (!Commands.Run("usage.view")) System.OpenExternal(OPENCODE_CONSOLE_URL)
@@ -252,7 +336,13 @@ module.exports = plugin.defineWindow((ctx) => {
 
   const openaiRows = () => {
     const data = openaiSnapshot()
-    const open = { id: "usage", label: I18n.T("openaiOpen"), run: () => System.OpenExternal(OPENAI_USAGE_URL) }
+    const open = {
+      id: "usage",
+      label: I18n.T("openaiOpen"),
+      action: true,
+      separator: true,
+      run: () => System.OpenExternal(OPENAI_USAGE_URL),
+    }
 
     if (!data) {
       const reason =
@@ -262,14 +352,15 @@ module.exports = plugin.defineWindow((ctx) => {
             ? I18n.T("openaiExpired")
             : I18n.T("openaiFailed")
 
-      const row = { id: "session", label: reason }
-      if (openaiState === "expired") row.detail = I18n.T("openaiExpiredHint")
-      return [row, open]
+      const row = { id: "session", label: reason, wrap: true }
+      if (openaiState !== "expired") return [row, open]
+      return [row, { id: "hint", label: I18n.T("openaiExpiredHint"), wrap: true, color: "text-weak" }, open]
     }
 
     const rows = (data.windows || []).map((window, index) => ({
       id: `window-${index}`,
       label: `${openaiPercent(window.used)}%`,
+      tabular: true,
       detail: `${openaiWindowLabel(window.seconds)} · ${when({
         percent: window.used,
         limited: window.limited,
@@ -278,7 +369,7 @@ module.exports = plugin.defineWindow((ctx) => {
     }))
 
     if (!rows.length) {
-      rows.push({ id: "windows", label: I18n.T("openaiNoWindows"), detail: I18n.T("openaiTitle") })
+      rows.push({ id: "windows", label: I18n.T("openaiNoWindows"), detail: I18n.T("openaiTitle"), wrap: true })
     }
 
     if (data.plan) {
@@ -334,9 +425,9 @@ module.exports = plugin.defineWindow((ctx) => {
           label: openaiSummary(),
           title: I18n.T("openaiTitle"),
           tone: data ? openaiTone() : "warning",
-          rows: openaiRows(),
         }
       },
+      renderMenu: (view) => menuNode(view, "openai-menu", openaiRows()),
     }),
   )
 
@@ -350,9 +441,9 @@ module.exports = plugin.defineWindow((ctx) => {
           label: goSummary(),
           title: I18n.T("title"),
           tone: goTone(),
-          rows: goRows(),
         }
       },
+      renderMenu: (view) => menuNode(view, "go-menu", goRows()),
     }),
   )
 
