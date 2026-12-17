@@ -16,4 +16,5 @@ cp -R "$tmp/hud-limit-opencode-main/." "$target/"
 
 printf '\nГотово: %s\n' "$target"
 printf 'Теперь полностью закрой и открой OpenCode (Cmd+Q).\n'
+printf 'При первом запуске разреши плагин «Usage pills» (capability server-write).\n'
 printf 'Настройки плашек: Settings → Extensions → Plugins → «Плашки над вводом».\n'
